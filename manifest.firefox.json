@@ -42,8 +42,9 @@
     "alarms",
     "declarativeNetRequest"
   ],
-  "host_permissions": [
-    "<all_urls>"
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
   ],
   "web_accessible_resources": [
     {

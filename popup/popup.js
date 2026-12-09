@@ -36,13 +36,23 @@ const DEFAULT_SETTINGS = {
 const GITHUB_ISSUE_URL = 'https://github.com/BiniFn/SmoothBoost/issues/new';
 const UPDATE_CACHE_KEY = 'smoothBoostLatestReleaseCheck';
 const UPDATE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const ALL_WEB_ORIGINS = ['http://*/*', 'https://*/*'];
 
 let currentTab = null;
 let currentHostname = '';
+let currentSitePattern = '';
+let currentSiteOrigins = [];
 let config = null;
+let appInitialized = false;
 
 const domainLabel = document.getElementById('domain-label');
 const siteToggle = document.getElementById('site-toggle');
+const siteToggleLabel = document.getElementById('site-toggle-label');
+const permissionGate = document.getElementById('permission-gate');
+const appContent = document.getElementById('app-content');
+const btnAllowSite = document.getElementById('btn-allow-site');
+const btnAllowAllSites = document.getElementById('btn-allow-all-sites');
+const permissionStatus = document.getElementById('permission-status');
 const btnAuto = document.getElementById('btn-auto');
 const btnUltra = document.getElementById('btn-ultra');
 const btnBalanced = document.getElementById('btn-balanced');
@@ -214,20 +224,153 @@ const ARCHETYPE_LABELS = {
 };
 
 async function init() {
-  if (donateLink) donateLink.href = SUPPORT_URL;
-  if (footerDonateLink) footerDonateLink.href = SUPPORT_URL;
+  bindPermissionEvents();
 
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   currentTab = tab || null;
   if (tab?.url && /^https?:\/\//i.test(tab.url)) {
     try {
       currentHostname = new URL(tab.url).hostname.toLowerCase();
+      if (!isRestrictedWebPage(tab.url)) {
+        currentSitePattern = `*://${currentHostname}/*`;
+        currentSiteOrigins = [`http://${currentHostname}/*`, `https://${currentHostname}/*`];
+      }
       domainLabel.textContent = currentHostname;
     } catch (_error) {
       domainLabel.textContent = 'Current tab';
     }
   } else {
     domainLabel.textContent = 'Browser page (inactive)';
+  }
+
+  if (!currentSitePattern) {
+    showPermissionGate('Open a regular website to let SmoothBoost request access. Browser pages do not allow extension scripts.');
+    return;
+  }
+
+  const hasAccess = await hasUserApprovedCurrentSite();
+  if (!hasAccess) {
+    showPermissionGate();
+    return;
+  }
+
+  await openMainApp();
+}
+
+function isRestrictedWebPage(url) {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'chromewebstore.google.com' || host === 'addons.mozilla.org') return true;
+    if (host === 'chrome.google.com' && parsed.pathname.startsWith('/webstore')) return true;
+    return host === 'microsoftedge.microsoft.com' && parsed.pathname.startsWith('/addons');
+  } catch (_error) {
+    return true;
+  }
+}
+
+async function containsPermissions(origins) {
+  if (!chrome.permissions?.contains) return false;
+  try {
+    return await chrome.permissions.contains({ origins });
+  } catch (_error) {
+    return false;
+  }
+}
+
+async function hasUserApprovedCurrentSite() {
+  if (!chrome.permissions?.contains || !currentSitePattern) return false;
+  const stored = await chrome.storage.local.get('smoothBoostAccess');
+  const access = stored?.smoothBoostAccess || {};
+  const browserGranted = await containsPermissions(currentSiteOrigins);
+  if (!browserGranted) return false;
+  if (access.allowAllSites && await containsPermissions(ALL_WEB_ORIGINS)) return true;
+  return Array.isArray(access.allowedSites) && access.allowedSites.includes(currentHostname);
+}
+
+function showPermissionGate(message = '') {
+  if (permissionGate) permissionGate.hidden = false;
+  if (appContent) appContent.hidden = true;
+  if (siteToggleLabel) siteToggleLabel.hidden = true;
+  if (permissionStatus) permissionStatus.textContent = message;
+  const canRequest = Boolean(currentSitePattern && chrome.permissions?.request);
+  if (btnAllowSite) {
+    btnAllowSite.disabled = !canRequest;
+    btnAllowSite.textContent = currentHostname ? `Allow on ${currentHostname}` : 'Allow on this site';
+  }
+  if (btnAllowAllSites) btnAllowAllSites.disabled = !canRequest;
+  if (!canRequest && !message && permissionStatus) {
+    permissionStatus.textContent = 'This browser cannot request website access from the popup.';
+  }
+}
+
+function bindPermissionEvents() {
+  if (btnAllowSite) btnAllowSite.addEventListener('click', () => { void requestSiteAccess(false); });
+  if (btnAllowAllSites) btnAllowAllSites.addEventListener('click', () => { void requestSiteAccess(true); });
+}
+
+async function requestSiteAccess(allSites) {
+  if (!currentSitePattern || !chrome.permissions?.request) return;
+  const origins = allSites ? ALL_WEB_ORIGINS : currentSiteOrigins;
+  const buttons = [btnAllowSite, btnAllowAllSites].filter(Boolean);
+  buttons.forEach((button) => { button.disabled = true; });
+  if (permissionStatus) permissionStatus.textContent = 'Waiting for your browser permission…';
+
+  try {
+    // Keep the optional-permission request directly in the user click handler.
+    const granted = await chrome.permissions.request({ origins });
+    if (!granted) {
+      if (permissionStatus) permissionStatus.textContent = 'Access was not granted. SmoothBoost has not been injected.';
+      buttons.forEach((button) => { button.disabled = false; });
+      return;
+    }
+
+    const stored = await chrome.storage.local.get('smoothBoostAccess');
+    const access = {
+      allowAllSites: allSites,
+      allowedSites: allSites ? [] : [...new Set([...(stored?.smoothBoostAccess?.allowedSites || []), currentHostname])]
+    };
+    await chrome.storage.local.set({ smoothBoostAccess: access });
+
+    let currentTabInjected = false;
+    if (currentTab?.id && chrome.scripting?.executeScript) {
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: currentTab.id },
+          files: ['scripts/compat.js', 'scripts/content.js']
+        });
+        currentTabInjected = true;
+      } catch (_error) {}
+    }
+
+    let backgroundResult = null;
+    try {
+      backgroundResult = await chrome.runtime.sendMessage({
+        type: 'HOST_ACCESS_APPROVED',
+        skipTabId: currentTabInjected ? currentTab?.id : null
+      });
+    } catch (_error) {}
+    if (!currentTabInjected && !backgroundResult?.success && permissionStatus) {
+      permissionStatus.textContent = 'Access was granted, but this tab could not be injected. Reload the page to try again.';
+    }
+
+    await openMainApp();
+  } catch (_error) {
+    if (permissionStatus) permissionStatus.textContent = 'The browser could not grant website access. Try again from a regular website.';
+    buttons.forEach((button) => { button.disabled = false; });
+  }
+}
+
+async function openMainApp() {
+  if (appInitialized) return;
+  appInitialized = true;
+  if (permissionGate) permissionGate.hidden = true;
+  if (appContent) appContent.hidden = false;
+  if (siteToggleLabel) siteToggleLabel.hidden = false;
+  if (donateLink) donateLink.href = SUPPORT_URL;
+  if (footerDonateLink) footerDonateLink.href = SUPPORT_URL;
+
+  if (!currentSitePattern) {
     siteToggle.disabled = true;
     siteBrokenButton.disabled = true;
   }

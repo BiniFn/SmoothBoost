@@ -56,6 +56,90 @@ body {
   overflow-y: auto;
 }
 
+#app-content {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.permission-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, rgba(6, 182, 212, 0.11), rgba(16, 185, 129, 0.08)), var(--bg-secondary);
+}
+
+.permission-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(6, 182, 212, 0.16);
+  color: var(--accent-sky);
+  font-size: 20px;
+}
+
+.permission-gate h2 {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.permission-gate > p {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.permission-actions {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.permission-button {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.permission-button.primary {
+  background: linear-gradient(135deg, #06b6d4, #10b981);
+  color: #041019;
+}
+
+.permission-button.secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-highlight);
+  color: var(--text-main);
+}
+
+.permission-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.permission-gate .permission-note {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.permission-gate .permission-status {
+  min-height: 16px;
+  color: #fbbf24;
+}
+
 /* Header */
 .header {
   display: flex;

@@ -25,12 +25,25 @@
           <p class="subtitle" id="domain-label">Scanning site...</p>
         </div>
       </div>
-      <label class="switch" title="Toggle SmoothBoost for this site">
+      <label class="switch" id="site-toggle-label" title="Toggle SmoothBoost for this site">
         <input type="checkbox" id="site-toggle" checked>
         <span class="slider"></span>
       </label>
     </header>
 
+    <section class="permission-gate" id="permission-gate" aria-labelledby="permission-title" hidden>
+      <div class="permission-mark" aria-hidden="true">⚡</div>
+      <h2 id="permission-title">Allow SmoothBoost to run here</h2>
+      <p id="permission-description">SmoothBoost needs permission to inject its optimization script. Allow this site for a narrower grant, or allow all websites so it works wherever you browse.</p>
+      <div class="permission-actions">
+        <button class="permission-button primary" id="btn-allow-site" type="button">Allow on this site</button>
+        <button class="permission-button secondary" id="btn-allow-all-sites" type="button">Allow on all websites</button>
+      </div>
+      <p class="permission-note">Your browser will show the access request. You can change site access later in your browser settings.</p>
+      <p class="permission-status" id="permission-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <div id="app-content" hidden>
     <!-- Update Notification Banner -->
     <div class="update-notification-banner" id="update-notification-banner" hidden>
       <div class="update-notification-content">
@@ -480,6 +493,7 @@
         <button class="reset-link" id="reset-defaults" type="button">Reset</button>
       </div>
     </footer>
+    </div>
   </div>
 
   <script src="../scripts/compat.js"></script>

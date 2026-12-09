@@ -34,8 +34,9 @@ SmoothBoost requests only the minimal browser permissions necessary to execute i
 
 - **`storage`**: Used exclusively to persist your configuration settings and per-site rules locally.
 - **`activeTab` / `scripting`**: Used to apply client-side performance scripts (e.g., passive scroll listeners, offscreen embed deferrals) to the active page you view.
+- **Optional website access**: Requested only after you click an access button in the popup. You can approve the current website or all websites; page scripts are not injected until you approve. You can later revoke access in your browser's extension settings.
 - **`alarms`**: Used to pace periodic idle tab management and performance checks.
-- **`declarativeNetRequest`**: Used strictly to apply a local, non-blocking stylesheet query parameter (`display=swap`) for `fonts.googleapis.com` web fonts without reading or intercepting your browsing traffic.
+- **`declarativeNetRequest`**: Used, after you approve access on all websites, to apply a local stylesheet query parameter (`display=swap`) for `fonts.googleapis.com` web fonts without reading or intercepting your browsing traffic.
 
 ---
 

@@ -43,6 +43,7 @@ const DEFAULT_SETTINGS = {
 };
 
 const REGISTERED_SCRIPT_IDS = ["smoothboost-content", "smoothboost-page-hook"];
+const ALL_WEB_ORIGINS = ["http://*/*", "https://*/*"];
 const KNOWN_PRODUCTIVITY_HOSTS = [
   "*://*.figma.com/*",
   "*://docs.google.com/*",
@@ -101,12 +102,22 @@ function toMatchPattern(hostname) {
   }
 }
 
-async function syncDnrRules(config) {
+function toHostPermissionOrigins(hostname) {
+  try {
+    const normalized = new URL(`https://${hostname}`).hostname;
+    if (normalized !== hostname.toLowerCase() || hostname.includes("*")) return [];
+    return [`http://${normalized}/*`, `https://${normalized}/*`];
+  } catch (_error) {
+    return [];
+  }
+}
+
+async function syncDnrRules(config, allowAllSites) {
   const canUseDnr = typeof SmoothBoostCompat !== "undefined"
     ? SmoothBoostCompat.hasDnr
     : Boolean(chrome.declarativeNetRequest?.updateDynamicRules);
   if (!canUseDnr || !chrome.declarativeNetRequest?.updateDynamicRules) return;
-  const isEnabled = config.globalEnabled !== false &&
+  const isEnabled = allowAllSites && config.globalEnabled !== false &&
     (config.mode === "auto" || config.mode === "ultra" || config.customSettings?.fontDisplaySwap);
   const ruleId = 101;
   try {
@@ -140,11 +151,45 @@ async function syncDnrRules(config) {
   } catch (_error) {}
 }
 
+async function hasOriginsPermission(origins) {
+  if (!chrome.permissions?.contains) return false;
+  try {
+    return await chrome.permissions.contains({ origins });
+  } catch (_error) {
+    return false;
+  }
+}
+
+async function getApprovedHostAccess() {
+  const stored = await chrome.storage.local.get("smoothBoostAccess");
+  const access = stored?.smoothBoostAccess || {};
+  const matches = [];
+
+  if (access.allowAllSites && await hasOriginsPermission(ALL_WEB_ORIGINS)) {
+    return { matches: ALL_WEB_ORIGINS.slice(), allowAllSites: true };
+  }
+
+  for (const hostname of Array.isArray(access.allowedSites) ? access.allowedSites : []) {
+    const pattern = toMatchPattern(hostname);
+    const origins = toHostPermissionOrigins(hostname);
+    if (pattern && origins.length && await hasOriginsPermission(origins)) matches.push(pattern);
+  }
+  return { matches: [...new Set(matches)], allowAllSites: false };
+}
+
+async function hasApprovedSiteAccess(hostname) {
+  const access = await getApprovedHostAccess();
+  if (access.allowAllSites) return true;
+  const pattern = toMatchPattern(hostname);
+  return Boolean(pattern && access.matches.includes(pattern));
+}
+
 async function syncRegisteredScripts() {
   if (!chrome.scripting?.registerContentScripts || !chrome.scripting?.unregisterContentScripts) return;
 
   const { smoothBoostConfig } = await chrome.storage.local.get("smoothBoostConfig");
   const config = { ...DEFAULT_SETTINGS, ...(smoothBoostConfig || {}) };
+  const approvedAccess = await getApprovedHostAccess();
 
   try {
     const existing = await chrome.scripting.getRegisteredContentScripts({ ids: REGISTERED_SCRIPT_IDS });
@@ -155,20 +200,20 @@ async function syncRegisteredScripts() {
   }
 
   const siteEntries = Object.entries(config.siteOverrides || {});
+  const approvedPatterns = approvedAccess.matches;
+  const isApprovedPattern = (pattern) => Boolean(pattern) &&
+    (approvedAccess.allowAllSites || approvedPatterns.includes(pattern));
   const excludedHosts = config.globalEnabled === false ? [] : siteEntries
     .filter(([, override]) => override?.enabled === false)
     .map(([hostname]) => toMatchPattern(hostname))
-    .filter(Boolean);
-
+    .filter(isApprovedPattern);
   const matches = config.globalEnabled === false
     ? siteEntries.filter(([, override]) => override?.enabled === true)
-      .map(([hostname]) => toMatchPattern(hostname)).filter(Boolean)
-    : ["<all_urls>"];
+      .map(([hostname]) => toMatchPattern(hostname))
+      .filter(isApprovedPattern)
+    : approvedPatterns;
+  await syncDnrRules(config, approvedAccess.allowAllSites);
   if (!matches.length) return;
-
-  const hasStaticContentScripts = typeof SmoothBoostCompat !== "undefined"
-    && SmoothBoostCompat.isSafari
-    && Boolean(chrome.runtime?.getManifest?.()?.content_scripts?.length);
 
   const common = {
     matches,
@@ -190,7 +235,7 @@ async function syncRegisteredScripts() {
     world: "MAIN"
   };
 
-  const scripts = hasStaticContentScripts ? [pageHookDef] : [contentScriptDef, pageHookDef];
+  const scripts = [contentScriptDef, pageHookDef];
 
   try {
     await chrome.scripting.registerContentScripts(scripts);
@@ -199,17 +244,13 @@ async function syncRegisteredScripts() {
       await chrome.scripting.unregisterContentScripts({ ids: REGISTERED_SCRIPT_IDS });
       await chrome.scripting.registerContentScripts(scripts);
     } catch (_retryError) {
-      // In environments where world: "MAIN" is unsupported (e.g. Firefox < 128 or older Safari),
-      // register the isolated script alone when not statically declared.
-      if (!hasStaticContentScripts) {
-        try {
-          await chrome.scripting.registerContentScripts([contentScriptDef]);
-        } catch (_fallbackError) {}
-      }
+      // In environments where world: "MAIN" is unsupported, keep the isolated
+      // content script available so the page can still use supported features.
+      try {
+        await chrome.scripting.registerContentScripts([contentScriptDef]);
+      } catch (_fallbackError) {}
     }
   }
-
-  await syncDnrRules(config);
 }
 
 function queueScriptSync() {
@@ -229,6 +270,8 @@ function setupAlarms() {
 
 async function checkBackgroundUpdates() {
   try {
+    const approvedAccess = await getApprovedHostAccess();
+    if (!approvedAccess.matches.length) return;
     const currentVersion = chrome.runtime.getManifest?.()?.version;
     if (!currentVersion) return;
 
@@ -300,10 +343,18 @@ async function checkAndDiscardIdleTabs() {
     const { smoothBoostConfig } = await chrome.storage.local.get("smoothBoostConfig");
     const config = { ...DEFAULT_SETTINGS, ...(smoothBoostConfig || {}) };
     if (config.globalEnabled === false || !config.customSettings?.discardIdleTabs) return;
+    const approvedAccess = await getApprovedHostAccess();
+    if (!approvedAccess.matches.length) return;
 
     const tabs = await chrome.tabs.query({});
     const now = Date.now();
     for (const tab of tabs) {
+      let approvedTab = approvedAccess.allowAllSites;
+      if (!approvedTab && tab.url && /^https?:\/\//i.test(tab.url)) {
+        try {
+          approvedTab = approvedAccess.matches.includes(toMatchPattern(new URL(tab.url).hostname));
+        } catch (_error) {}
+      }
       if (
         tab.id &&
         !tab.active &&
@@ -314,6 +365,7 @@ async function checkAndDiscardIdleTabs() {
         tab.url &&
         /^https?:\/\//i.test(tab.url) &&
         tab.lastAccessed &&
+        approvedTab &&
         now - tab.lastAccessed > TAB_IDLE_THRESHOLD_MS
       ) {
         try {
@@ -350,9 +402,7 @@ async function syncBundledSiteRules() {
 // state after installs, upgrades, service-worker restarts, and settings edits.
 chrome.runtime.onInstalled.addListener(async ({ reason } = {}) => {
   try {
-    setupAlarms();
     syncBundledSiteRules().catch(() => {});
-    checkBackgroundUpdates().catch(() => {});
     const existing = await chrome.storage.local.get("smoothBoostConfig");
     const current = existing?.smoothBoostConfig;
 
@@ -384,27 +434,10 @@ chrome.runtime.onInstalled.addListener(async ({ reason } = {}) => {
     }
 
     await queueScriptSync();
-
-    if (chrome.scripting?.executeScript && chrome.tabs?.query) {
-      try {
-        const latest = await chrome.storage.local.get("smoothBoostConfig");
-        const activeConfig = { ...DEFAULT_SETTINGS, ...(latest?.smoothBoostConfig || {}) };
-        const tabs = await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] });
-        for (const tab of tabs) {
-          if (!tab.id || tab.discarded || tab.frozen || !tab.url || isRestrictedScriptHost(tab.url)) continue;
-          let hostname = "";
-          try {
-            hostname = new URL(tab.url).hostname;
-          } catch (_e) {
-            continue;
-          }
-          if (!getEffectiveSiteSettings(activeConfig, hostname).enabled) continue;
-          chrome.scripting.executeScript({
-            target: { tabId: tab.id },
-            files: ["scripts/compat.js", "scripts/content.js"]
-          }).catch(() => {});
-        }
-      } catch (_e) {}
+    const approvedAccess = await getApprovedHostAccess();
+    if (approvedAccess.matches.length) {
+      setupAlarms();
+      checkBackgroundUpdates().catch(() => {});
     }
   } catch (_error) {
     // Avoid unhandled rejection in background service worker
@@ -412,16 +445,26 @@ chrome.runtime.onInstalled.addListener(async ({ reason } = {}) => {
 });
 
 chrome.runtime.onStartup?.addListener(() => {
-  setupAlarms();
   syncBundledSiteRules().catch(() => {});
-  checkBackgroundUpdates().catch(() => {});
-  queueScriptSync().catch(() => {});
+  queueScriptSync().then(async () => {
+    const approvedAccess = await getApprovedHostAccess();
+    if (!approvedAccess.matches.length) return;
+    setupAlarms();
+    checkBackgroundUpdates().catch(() => {});
+  }).catch(() => {});
 });
 
 chrome.storage.onChanged?.addListener((changes, areaName) => {
-  if (areaName === "local" && changes.smoothBoostConfig) {
+  if (areaName === "local" && (changes.smoothBoostConfig || changes.smoothBoostAccess)) {
     queueScriptSync().catch(() => {});
   }
+});
+
+chrome.permissions?.onAdded?.addListener(() => {
+  queueScriptSync().catch(() => {});
+});
+chrome.permissions?.onRemoved?.addListener(() => {
+  queueScriptSync().catch(() => {});
 });
 
 // Proactively synchronize registered content scripts on service worker start
@@ -440,6 +483,10 @@ async function updateBadge(tabId, url) {
 
   try {
     const domain = new URL(url).hostname;
+    if (!await hasApprovedSiteAccess(domain)) {
+      await actionApi.setBadgeText({ tabId, text: "" });
+      return;
+    }
     const { smoothBoostConfig } = await chrome.storage.local.get("smoothBoostConfig");
     const config = { ...DEFAULT_SETTINGS, ...(smoothBoostConfig || {}) };
     const { enabled, mode } = getEffectiveSiteSettings(config, domain);
@@ -474,6 +521,33 @@ async function updateBadge(tabId, url) {
   }
 }
 
+async function injectApprovedOpenTabs(approvedAccess, skipTabId = null) {
+  if (!chrome.scripting?.executeScript || !chrome.tabs?.query) return;
+  try {
+    const { smoothBoostConfig } = await chrome.storage.local.get("smoothBoostConfig");
+    const config = { ...DEFAULT_SETTINGS, ...(smoothBoostConfig || {}) };
+    const tabs = await chrome.tabs.query({});
+    await Promise.all(tabs.map(async (tab) => {
+      if (!tab.id || tab.id === skipTabId || tab.discarded || tab.frozen || !tab.url || isRestrictedScriptHost(tab.url)) return;
+      let hostname = "";
+      try {
+        hostname = new URL(tab.url).hostname;
+      } catch (_error) {
+        return;
+      }
+      const pattern = toMatchPattern(hostname);
+      if (!pattern || (!approvedAccess.allowAllSites && !approvedAccess.matches.includes(pattern))) return;
+      if (!getEffectiveSiteSettings(config, hostname).enabled) return;
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          files: ["scripts/compat.js", "scripts/content.js"]
+        });
+      } catch (_error) {}
+    }));
+  } catch (_error) {}
+}
+
 chrome.tabs.onActivated.addListener(async ({ tabId }) => {
   try {
     const tab = await chrome.tabs.get(tabId);
@@ -503,6 +577,21 @@ function sendTabMessage(tabId, message) {
 }
 
 chrome.runtime.onMessage?.addListener((message, _sender, sendResponse) => {
+  if (message?.type === "HOST_ACCESS_APPROVED") {
+    queueScriptSync().then(async () => {
+      const approvedAccess = await getApprovedHostAccess();
+      if (!approvedAccess.matches.length) {
+        sendResponse({ success: false });
+        return;
+      }
+
+      setupAlarms();
+      await injectApprovedOpenTabs(approvedAccess, message.skipTabId);
+      checkBackgroundUpdates().catch(() => {});
+      sendResponse({ success: true });
+    }).catch(() => sendResponse({ success: false }));
+    return true;
+  }
   if (message?.type === "SYNC_CONTENT_SCRIPTS") {
     queueScriptSync().then(() => sendResponse({ success: true })).catch(() => sendResponse({ success: false }));
     return true;
@@ -514,11 +603,22 @@ chrome.runtime.onMessage?.addListener((message, _sender, sendResponse) => {
       sendResponse({ injected: false });
       return false;
     }
+    let hostname = "";
+    try {
+      hostname = new URL(senderUrl || "").hostname;
+    } catch (_error) {}
+    if (!hostname) {
+      sendResponse({ injected: false });
+      return false;
+    }
     if (chrome.scripting?.executeScript) {
-      chrome.scripting.executeScript({
-        target: { tabId },
-        world: "MAIN",
-        files: ["scripts/page-hook.js"]
+      hasApprovedSiteAccess(hostname).then((allowed) => {
+        if (!allowed) return Promise.reject(new Error("Site access is not approved"));
+        return chrome.scripting.executeScript({
+          target: { tabId },
+          world: "MAIN",
+          files: ["scripts/page-hook.js"]
+        });
       }).then(() => {
         sendResponse({ injected: true });
       }).catch((_err) => {
@@ -553,6 +653,7 @@ if (chrome.commands?.onCommand?.addListener) {
       if (!tab?.url || !/^https?:\/\//i.test(tab.url)) return;
 
       const domain = new URL(tab.url).hostname;
+      if (!await hasApprovedSiteAccess(domain)) return;
       const { smoothBoostConfig } = await chrome.storage.local.get("smoothBoostConfig");
       const config = { ...DEFAULT_SETTINGS, ...(smoothBoostConfig || {}) };
       const current = getEffectiveSiteSettings(config, domain).enabled;

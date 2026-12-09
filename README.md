@@ -62,6 +62,8 @@ For detailed, platform-specific walkthroughs, read the [Device Setup Tutorial](t
 - **Apple Safari (macOS & iOS):** Install via Userscripts or load [SmoothBoost-Safari-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Safari-2.5.0.zip).
 - **Titanium Browser (Android):** Download [SmoothBoost-Titanium-Android-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Titanium-Android-2.5.0.zip) and load in Extensions.
 
+For browser extensions, open the SmoothBoost popup on a website and choose whether to allow access on that site or on all websites. SmoothBoost does not inject into pages until you approve the browser's access request.
+
 ---
 
 ## Building Release Packages
