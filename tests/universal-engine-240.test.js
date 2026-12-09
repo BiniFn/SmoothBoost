@@ -385,7 +385,7 @@ test('SmoothBoost.user.js provides valid UserScript headers and syntax', () => {
   assert.ok(userscriptSource.includes('// ==UserScript=='));
   assert.ok(userscriptSource.includes('// ==/UserScript=='));
   assert.ok(userscriptSource.includes('@name         SmoothBoost: Web Performance Optimizer'));
-  assert.ok(userscriptSource.includes('@version      2.5.0'));
+  assert.ok(userscriptSource.includes('@version      2.5.1'));
   assert.ok(!userscriptSource.includes('.innerHTML'), 'userscript avoids innerHTML for Trusted Types CSP safety');
   assert.ok(userscriptSource.includes('@grant        GM_getValue'));
   assert.ok(userscriptSource.includes('@grant        GM_setValue'));

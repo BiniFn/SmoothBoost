@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmoothBoost: Web Performance Optimizer
 // @namespace    https://github.com/BiniFn/SmoothBoost
-// @version      2.5.0
+// @version      2.5.1
 // @description  Universal performance optimizer with Scroll Boost v2, Shadow DOM Boost, Smart Resource Loading, Memory Guard, and Dynamic FPS profiles.
 // @author       BiniFn
 // @match        *://*/*
@@ -26,7 +26,7 @@
   // ---------------------------------------------------------------------------
   // 1. Constants, Site Archetypes & Default Settings
   // ---------------------------------------------------------------------------
-  const SCRIPT_VERSION = '2.5.0';
+  const SCRIPT_VERSION = '2.5.1';
   const STORAGE_KEY = 'smoothBoostConfig';
   const SUPPORT_URL = 'https://github.com/sponsors/BiniFn';
   const CHANNEL_ID = `__sb_comm_${Math.random().toString(36).slice(2)}__`;
@@ -557,7 +557,7 @@
 
   function buildStylesheet(cfg) {
     if (!cfg.enabled || autoRecoverySafeMode) return '';
-    let css = '/* SmoothBoost Userscript Styles v2.5.0 */\n';
+    let css = '/* SmoothBoost Userscript Styles v2.5.1 */\n';
     if (cfg.killScrollHijack) css += 'html, body { scroll-behavior: auto !important; }\n';
     if (cfg.killAnimations) css += '* , *::before, *::after { animation-duration: 0.0001s !important; animation-play-state: running !important; }\n';
     if (cfg.killTransitions) css += '* , *::before, *::after { transition-duration: 0.0001s !important; }\n';

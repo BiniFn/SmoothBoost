@@ -11,41 +11,40 @@
   const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
   const DEFAULT_RELEASE = {
-    version: 'v2.5.0',
-    publishedAt: 'November 26, 2026',
-    releaseUrl: `https://github.com/${GITHUB_REPO}/tree/v2.5.0`,
-    body: `### SmoothBoost v2.5.0 — Universal Boost & Store Release
+    version: 'v2.5.1',
+    publishedAt: 'December 9, 2026',
+    releaseUrl: RELEASES_PAGE_URL,
+    body: `### SmoothBoost v2.5.1 — User-Controlled Site Access
 
-- **Live on Firefox Add-ons & Edge Add-ons**: Official store releases live alongside direct ZIP packages and 1-click Userscript.
-- **Scroll Boost v2 & Zero-Reflow Engine**: Eliminates wildcard style repaints during scrolling, batches heavy SPA mutations within a 4ms frame budget, and uses zero-reflow canvas checks.
-- **Shadow DOM & Site Rules v3**: Optimizes Web Component subtrees (Reddit shreddit-*, YouTube ytd-*) and runs targeted rules for YouTube, Reddit, X, Twitch, Kick, TikTok, Instagram, Fandom, and AI workspaces.
-- **Differentiated Profiles & Native–120 FPS**: Distinct Smart Auto, Turbo (Maximum), Balanced, Battery, and Custom profiles with explicit Native uncapped through 120 FPS pacing plus background-tab throttling.
-- **Redesigned Control UI & CSP-Safe Userscript**: Elevated popup & Shadow HUD with SVG telemetry chips, archetype badges, mobile/Edge High-Contrast polish, zero innerHTML Trusted Types safety, and 100% free core with optional Donate link.`,
+- **Permission before injection**: Users choose current-site or all-websites access in the popup. SmoothBoost injects only after the browser grants that access.
+- **Immediate activation**: The current tab and other open tabs covered by the approved scope are injected after approval; approved sites are registered for future page loads.
+- **Optional host permissions**: Chrome, Edge, Firefox, and Safari packages no longer request all-sites access during install. Safari no longer declares static all-sites content scripts.
+- **Refreshed packages**: Extension ZIPs and userscript metadata report version 2.5.1.`,
     downloads: {
       chrome: {
-        name: 'SmoothBoost-Chrome-2.5.0.zip',
-        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Chrome-2.5.0.zip`,
-        size: '54.5 KB'
+        name: 'SmoothBoost-Chrome-2.5.1.zip',
+        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Chrome-2.5.1.zip`,
+        size: '56.9 KB'
       },
       titanium: {
-        name: 'SmoothBoost-Titanium-Android-2.5.0.zip',
-        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Titanium-Android-2.5.0.zip`,
-        size: '54.5 KB'
+        name: 'SmoothBoost-Titanium-Android-2.5.1.zip',
+        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Titanium-Android-2.5.1.zip`,
+        size: '56.9 KB'
       },
       firefox: {
-        name: 'SmoothBoost-Firefox-2.5.0.zip',
-        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Firefox-2.5.0.zip`,
-        size: '54.6 KB'
+        name: 'SmoothBoost-Firefox-2.5.1.zip',
+        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Firefox-2.5.1.zip`,
+        size: '57.0 KB'
       },
       safari: {
-        name: 'SmoothBoost-Safari-2.5.0.zip',
-        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Safari-2.5.0.zip`,
-        size: '54.4 KB'
+        name: 'SmoothBoost-Safari-2.5.1.zip',
+        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Safari-2.5.1.zip`,
+        size: '56.7 KB'
       },
       edge: {
-        name: 'SmoothBoost-Edge-2.5.0.zip',
-        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Edge-2.5.0.zip`,
-        size: '54.5 KB'
+        name: 'SmoothBoost-Edge-2.5.1.zip',
+        url: `https://raw.githubusercontent.com/${GITHUB_REPO}/main/dist/SmoothBoost-Edge-2.5.1.zip`,
+        size: '56.9 KB'
       },
       userscript: {
         name: 'SmoothBoost.user.js',

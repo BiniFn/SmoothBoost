@@ -24,7 +24,7 @@ os.makedirs(DOCS_OUTPUT_DIR, exist_ok=True)
 
 FONT_HELVETICA = "/System/Library/Fonts/Helvetica.ttc"
 FONT_ARIAL = "/System/Library/Fonts/Supplemental/Arial.ttf"
-VERSION_TAG = "2.5.0"
+VERSION_TAG = "2.5.1"
 
 
 def get_font(size, bold=False):

@@ -5,10 +5,10 @@ SmoothBoost is a 100% free, zero-telemetry cross-browser performance extension a
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-Live%20on%20AMO-ff7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/smoothboost/)
 [![Edge Add-ons](https://img.shields.io/badge/Microsoft%20Edge-Live%20on%20Store-0078d7?style=for-the-badge&logo=microsoftedge&logoColor=white)](https://microsoftedge.microsoft.com/addons/search/SmoothBoost)
 [![Install with Tampermonkey](https://img.shields.io/badge/Install%20with%20Tampermonkey-SmoothBoost.user.js-06b6d4?style=for-the-badge&logo=tampermonkey&logoColor=white)](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost.user.js)
-[![Download Chrome ZIP](https://img.shields.io/badge/Download-Chrome%20Extension%20v2.5.0-38bdf8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Chrome-2.5.0.zip)
-[![Download Safari ZIP](https://img.shields.io/badge/Download-Safari%20Extension%20v2.5.0-000000?style=for-the-badge&logo=safari&logoColor=white)](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Safari-2.5.0.zip)
+[![Download Chrome ZIP](https://img.shields.io/badge/Download-Chrome%20Extension%20v2.5.1-38bdf8?style=for-the-badge&logo=googlechrome&logoColor=white)](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Chrome-2.5.1.zip)
+[![Download Safari ZIP](https://img.shields.io/badge/Download-Safari%20Extension%20v2.5.1-000000?style=for-the-badge&logo=safari&logoColor=white)](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Safari-2.5.1.zip)
 [![Donate / Sponsor](https://img.shields.io/badge/Donate-Support%20SmoothBoost-10b981?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/BiniFn)
-[![Release](https://img.shields.io/badge/Release-v2.5.0-emerald?style=for-the-badge)](https://github.com/BiniFn/SmoothBoost/releases)
+[![Release](https://img.shields.io/badge/Release-v2.5.1-emerald?style=for-the-badge)](https://github.com/BiniFn/SmoothBoost/releases)
 
 Supported across **Mozilla Firefox Add-ons (Live)**, **Microsoft Edge Add-ons (Live)**, **Tampermonkey & Violentmonkey Userscript**, **Google Chrome & Helium**, **Apple Safari (macOS & iOS)**, and **Titanium Browser on Android**.
 
@@ -29,6 +29,12 @@ Supported across **Mozilla Firefox Add-ons (Live)**, **Microsoft Edge Add-ons (L
 > SmoothBoost is **100% free and zero-telemetry** across every platform. If SmoothBoost keeps your browser silky smooth, consider supporting development via [GitHub Sponsors](https://github.com/sponsors/BiniFn).
 
 ---
+
+## What's New in v2.5.1 — User-Controlled Site Access
+
+- **Permission before injection**: The popup asks whether SmoothBoost may run on the current site or all websites. It injects only after the browser grants access, then registers approved sites for future page loads.
+- **Updated extension packages**: Chrome, Edge, Firefox, Safari, and Titanium builds use optional website permissions, and Safari no longer declares an all-sites static content script.
+- **Userscript version**: The Tampermonkey/Violentmonkey download now reports version 2.5.1.
 
 ## What's New in v2.5.0 — Universal Boost & Store Release
 
@@ -55,12 +61,12 @@ Supported across **Mozilla Firefox Add-ons (Live)**, **Microsoft Edge Add-ons (L
 
 For detailed, platform-specific walkthroughs, read the [Device Setup Tutorial](tutorial.html).
 
-- **Firefox (Desktop & Android):** Install directly from **[Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/smoothboost/)** or load [SmoothBoost-Firefox-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Firefox-2.5.0.zip).
-- **Microsoft Edge:** Install directly from **[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/search/SmoothBoost)** or load [SmoothBoost-Edge-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Edge-2.5.0.zip).
+- **Firefox (Desktop & Android):** Install directly from **[Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/smoothboost/)** or load [SmoothBoost-Firefox-2.5.1.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Firefox-2.5.1.zip).
+- **Microsoft Edge:** Install directly from **[Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/search/SmoothBoost)** or load [SmoothBoost-Edge-2.5.1.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Edge-2.5.1.zip).
 - **Tampermonkey / Violentmonkey / Safari Userscripts:** 1-click install [SmoothBoost.user.js](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost.user.js).
-- **Chrome / Brave / Helium:** Download [SmoothBoost-Chrome-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Chrome-2.5.0.zip), unzip, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.
-- **Apple Safari (macOS & iOS):** Install via Userscripts or load [SmoothBoost-Safari-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Safari-2.5.0.zip).
-- **Titanium Browser (Android):** Download [SmoothBoost-Titanium-Android-2.5.0.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Titanium-Android-2.5.0.zip) and load in Extensions.
+- **Chrome / Brave / Helium:** Download [SmoothBoost-Chrome-2.5.1.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Chrome-2.5.1.zip), unzip, open `chrome://extensions`, enable **Developer mode**, and click **Load unpacked**.
+- **Apple Safari (macOS & iOS):** Install via Userscripts or load [SmoothBoost-Safari-2.5.1.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Safari-2.5.1.zip).
+- **Titanium Browser (Android):** Download [SmoothBoost-Titanium-Android-2.5.1.zip](https://raw.githubusercontent.com/BiniFn/SmoothBoost/main/dist/SmoothBoost-Titanium-Android-2.5.1.zip) and load in Extensions.
 
 For browser extensions, open the SmoothBoost popup on a website and choose whether to allow access on that site or on all websites. SmoothBoost does not inject into pages until you approve the browser's access request.
 

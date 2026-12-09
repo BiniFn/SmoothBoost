@@ -1,4 +1,4 @@
-// SmoothBoost - popup controller (v2.5.0)
+// SmoothBoost - popup controller (v2.5.1)
 
 const SUPPORT_URL = (typeof SmoothBoostCompat !== 'undefined' && SmoothBoostCompat.SUPPORT_URL)
   || 'https://github.com/sponsors/BiniFn';
@@ -1041,7 +1041,7 @@ function selectTab(tabName) {
 function exportSettings() {
   const exportPayload = {
     app: 'SmoothBoost',
-    version: chrome?.runtime?.getManifest ? (chrome.runtime.getManifest()?.version || '2.5.0') : '2.5.0',
+    version: chrome?.runtime?.getManifest ? (chrome.runtime.getManifest()?.version || '2.5.1') : '2.5.1',
     exportedAt: new Date().toISOString(),
     config: {
       settingsVersion: config?.settingsVersion || 4,

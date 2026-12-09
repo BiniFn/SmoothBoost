@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.5.1] - 2026-12-09
+
+### Added
+
+- Added a first-run website access prompt with current-site and all-websites choices. Scripts are injected only after the user approves access.
+- Added immediate injection into already open, approved tabs after access is granted.
+
+### Changed
+
+- Moved website access to optional permissions in the Chrome, Firefox, and Safari manifests, and removed Safari's static all-sites content script.
+- Rebuilt the extension ZIP packages and bumped the userscript metadata to version 2.5.1.
+
 ## [2.5.0] - 2026-11-26
 
 ### Added

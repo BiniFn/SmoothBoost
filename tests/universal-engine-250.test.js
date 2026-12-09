@@ -267,8 +267,8 @@ test('website releases.js maps Edge download assets cleanly', () => {
   });
 
   window.SmoothBoostReleases.applyReleaseToDom(window.SmoothBoostReleases.DEFAULT_RELEASE);
-  assert.equal(attrs.get('download'), 'SmoothBoost-Edge-2.5.0.zip');
-  assert.ok(attrs.get('href').includes('SmoothBoost-Edge-2.5.0.zip'));
+  assert.equal(attrs.get('download'), 'SmoothBoost-Edge-2.5.1.zip');
+  assert.ok(attrs.get('href').includes('SmoothBoost-Edge-2.5.1.zip'));
 });
 
 test('page-hook attachShadow defers data-smoothboost-shadow attribute outside Custom Element constructors', () => {
